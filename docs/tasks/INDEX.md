@@ -1,0 +1,55 @@
+# 任务索引（INDEX.md）
+
+- 项目归档策略：新任务采用稳定路径与原地归档（`docs/tasks/T-000N-<slug>/`），通过本索引状态区分活动任务与历史任务；既有旧制任务目录保留原位置与原 ID，不未经授权批量重命名或迁移。
+- 当前默认活动任务：无（并行任务须按用户指示与工作区定位）
+- 下一个可分配任务编号：`T-0009`
+- 最近更新时间：2026-12-01
+
+## 活动与当前体系任务
+
+| 任务 ID | 任务名称 | 类型 | 状态 | 集成 / 发布 | 任务入口 | 负责角色 | 说明 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `T-0001` | 任务持久化与上下文恢复协议升级 | governance | `DONE`（原地归档） | `NOT_MERGED` / `NOT_RELEASED` | [T-0001-persistence-protocol-upgrade/TASK.md](T-0001-persistence-protocol-upgrade/TASK.md) | 主开发 Agent | 本次专项升级已完成验收（[REPORT-001.md](T-0001-persistence-protocol-upgrade/REPORT-001.md)）；原地归档不再作活动指令加载，待维护者决定提交与集成 |
+| `T-0002` | 全面只读审计与工程基线（第 2 轮） | governance / audit | `DONE`（报告已交付，原地归档） | `NOT_MERGED` / `NOT_RELEASED` | [任务入口][task-t0002] | 审计 Agent | [审计报告][audit-t0002]；后续处置待维护者决定，不构成实施或发布授权 |
+| `T-0003` | 工程基础与可恢复交接 | governance | `DONE`（原地归档） | `NOT_MERGED` / `NOT_RELEASED` | [任务入口][task-t0003] | 主开发 Agent | 本地验收与独立复审通过；集成、发布及旧任务人工验收未执行 |
+| `T-0004` | 开源许可、公开脱敏与 GitHub Pages 准备 | governance | `DONE`（原地归档） | `NOT_MERGED` / `NOT_RELEASED` | [任务入口][task-t0004] | 主开发 Agent | GPL-3.0 `LICENSE`、公开脱敏、`main / (root)` Pages 说明与第 3 轮独立复审通过（[REPORT-001.md][report-t0004]）；待维护者提交、推送、启用 Pages 并开展上线后浏览器验收 |
+| `T-0005` | 实施成果持久化与多 Agent 协作机制优化及全库同步 | governance | `DONE`（原地归档） | `NOT_MERGED` / `NOT_RELEASED` | [任务入口][task-t0005] | 主开发 Agent | 已完成 34 篇提示词优化与全库同步，第 2 轮独立复审（[REVIEW-002.md][rev2-t0005]）通过且 `R-001`/`R-002` 闭环为 `VERIFIED`；最终验收报告见 [REPORT-001.md][report-t0005]（原根目录 `REVIEW-04.md` 已迁回本目录 [REVIEW-001.md][review4]，原地归档不再作活动指令加载） |
+| `T-0006` | 仓库健康度问题治理与基线收敛 | governance | `DONE`（原地归档） | `NOT_MERGED` / `NOT_RELEASED` | [任务入口][task-t0006] | 主开发 Agent | REQ-001～REQ-005 已实施并重建 `index.html`，第 1 轮独立审查（[REVIEW-001.md][rev1-t0006]）通过且无新增缺陷；最终验收报告见 [REPORT-001.md][report-t0006]（原地归档，不再作活动指令加载） |
+| `T-0007` | 根目录历史审查与审计报告归档保留 | governance | `DONE`（原地归档） | `NOT_MERGED` / `NOT_RELEASED` | [任务入口][task-t0007] | 主开发 Agent | 已将根目录 `AUDIT.md`、`REVIEW.md`、`REVIEW-02.md`、`REVIEW-03.md` 归档至 `docs/archive/`，并将 `REVIEW-04.md` 迁回 `T-0005/REVIEW-001.md`，同步全库 22 份引用与测试；第 1 轮独立审查（[REVIEW-001.md][rev1-t0007]）通过且无新增缺陷，最终验收报告见 [REPORT-001.md][report-t0007]（原地归档，不再作活动指令加载） |
+| `T-0008` | 提示词库使用中的引导优化 | feature | `DONE`（原地归档） | `NOT_MERGED` / `NOT_RELEASED` | [任务入口](<T-0008-next-step-guidance/TASK.md>) | 主开发 Agent | 34 套提示词与本库规则统一收尾判定，网页成品仅在有实际输入时加标识；第 3 轮复审通过，`R-001` 已修复、`R-002` 为误报，最终验收报告见 [REPORT-001.md](<T-0008-next-step-guidance/REPORT-001.md>)（原地归档，不再作为活动指令加载）。 |
+
+## 旧制兼容任务（保留原 ID 与路径）
+
+| 任务 ID | 任务名称 | 兼容映射 | 状态 | 集成 / 发布 | 任务入口 | 说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `audit-remediation` | 仓库审计问题修复与网页基线加固 | 旧制任务 ID（保留原目录） | `IN_PROGRESS` | `NOT_MERGED` / `NOT_RELEASED` | [audit-remediation/SPEC.md](audit-remediation/SPEC.md) | 基于 [AUDIT.md](../archive/AUDIT.md) 的整改，`REVIEW-01`~`REVIEW-03` 已完成代码闭环；真实浏览器手动验收待 GitHub Pages 上线后进行，Git 提交待授权（见 [PROGRESS.md](audit-remediation/PROGRESS.md)） |
+| `engineering-baseline` | 全面审计与工程基础建立（第 1 轮） | 旧制任务 ID（保留原目录） | `DONE`（历史已完成归档，仅参考） | `NOT_MERGED` / `NOT_RELEASED` | [engineering-baseline/REPORT.md](engineering-baseline/REPORT.md) | 历史第 1 轮只读审计与基线建立交付报告（原地保留，不作活动指令加载） |
+
+> 兼容说明与归档审查档案边界（仅追溯保留，不作为活动指令加载；均已由 `T-0007` 自根目录迁出）：
+> - [AUDIT.md](../archive/AUDIT.md)：第 1 轮全面只读审计基线报告（原地归档至 `docs/archive/`）。
+> - [REVIEW.md](../archive/REVIEW.md) 与 [REVIEW-02.md](../archive/REVIEW-02.md)：先于 `T-0001` 编号体系的历史轮次审查记录（已迁入 `docs/archive/`），仅适用各自当时工作区快照。
+> - [REVIEW-03.md](../archive/REVIEW-03.md)：涵盖 `T-0001`～`T-0004`（已迁入 `docs/archive/`），仅适用 `2026-11-27 01:15` 旧产物 `index.html`（SHA-256 `8663A5FD7DB3BF3C388C5C60E724F5ED3DCEBE2BF12CC7982F12E270FC5082E5`）；已在其顶部补注时效边界，**不覆盖**随后的 `01:29` 轻量变更、`T-0005` 交付及 `T-0006`。
+> - [REVIEW-04.md（已迁回 T-0005/REVIEW-001.md）](T-0005-implementation-delivery-sync/REVIEW-001.md)：`T-0005` 第 1 轮独立审查原件（`R-001`/`R-002` 已在 `T-0005` 修复，经 [T-0005/REVIEW-002.md][rev2-t0005] 复审关闭并随 [REPORT-001.md][report-t0005] 归档）。
+> - **轻量变动追溯（2026-11-27 01:29）**：目标是将网页步骤按钮「填写提示词 ›」精简为「提示词 ›」并补齐步骤 20 与修复循环退回提示；实际修改了 [页面模板.html](../../网页源码/页面模板.html)、[场景数据.py](../../网页源码/场景数据.py)、[变更日志.md](../../变更日志.md)、[test_repo_baseline.py](../../tests/test_repo_baseline.py)、[verify_web.mjs](../../tests/verify_web.mjs) 与当时重建的 [index.html](../../index.html)（旧 SHA-256 `7ab5f04fa427b971808522dcb776271569e29a27ca2d563446ae51a5993f9c79`）；当时 Python 22 项与 Node 168+ 校验均通过（退出码 `0`），之后被 `T-0005` 与 `T-0006` 延续覆盖；未验证/剩余风险为真机浏览器视觉体验（留待 Pages 上线后确认）。
+
+[task-t0002]: <T-0002-repository-audit/TASK.md>
+[audit-t0002]: <T-0002-repository-audit/AUDIT-001.md>
+[task-t0003]: <T-0003-engineering-handoff/TASK.md>
+[task-t0004]: <T-0004-public-release-prep/TASK.md>
+[report-t0004]: <T-0004-public-release-prep/REPORT-001.md>
+[task-t0005]: <T-0005-implementation-delivery-sync/TASK.md>
+[impl-t0005]: <T-0005-implementation-delivery-sync/IMPLEMENTATION-001.md>
+[fixes-t0005]: <T-0005-implementation-delivery-sync/FIXES.md>
+[rev2-t0005]: <T-0005-implementation-delivery-sync/REVIEW-002.md>
+[report-t0005]: <T-0005-implementation-delivery-sync/REPORT-001.md>
+[task-t0006]: <T-0006-health-remediation/TASK.md>
+[spec-t0006]: <T-0006-health-remediation/SPEC-001.md>
+[plan-t0006]: <T-0006-health-remediation/PLAN-001.md>
+[rev1-t0006]: <T-0006-health-remediation/REVIEW-001.md>
+[report-t0006]: <T-0006-health-remediation/REPORT-001.md>
+[task-t0007]: <T-0007-root-review-archive/TASK.md>
+[spec-t0007]: <T-0007-root-review-archive/SPEC-001.md>
+[impl-t0007]: <T-0007-root-review-archive/IMPLEMENTATION-001.md>
+[rev1-t0007]: <T-0007-root-review-archive/REVIEW-001.md>
+[report-t0007]: <T-0007-root-review-archive/REPORT-001.md>
+[review4]: <T-0005-implementation-delivery-sync/REVIEW-001.md>

@@ -1,0 +1,41 @@
+--- a/tests/test_repo_baseline.py
++++ b/tests/test_repo_baseline.py
+@@ -379,4 +379,23 @@
+                                  "Only assembled prompts with input should get the priority notice")
+ 
++    def test_next_step_gate_leads_every_action_section(self):
++        actions = [p for p in BUILD_MOD["build_page"](ROOT)[2] if p["n"] != 1]
++        self.assertEqual([p["n"] for p in actions], list(range(2, 35)))
++        for p in actions:
++            with self.subTest(prompt=p["n"]):
++                first = self.reply_guidance(p["text"], p["path"]).split("\n\n")[0]
++                self.assertIn("先判断本轮是否需要建议", first, p["path"])
++                self.assertIn("跳过本节其余建议", first, p["path"])
++
++    def test_delivery_requirements_stay_outside_suggestion_section(self):
++        path = next((ROOT / "提示词").rglob("17-*.md"))
++        text = path.read_text(encoding="utf-8")
++        before, marker, after = text.partition("\n## 下一步建议\n")
++        self.assertTrue(marker, "17 must keep one suggestion section")
++        self.assertIn("## 5. 交付与移交要求", before)
++        for phrase in ("必须在交给独立审查者之前完成", "不得擅自发布、合并"):
++            self.assertIn(phrase, before, "Delivery requirements belong before the suggestion gate")
++        self.assertIn("先判断本轮是否需要建议", after.split("\n\n", 1)[0])
++
+     def test_next_step_guidance_section_must_be_visible_and_unique(self):
+         block = "## 下一步建议\n\n交给本轮负责角色。\n"
+--- a/提示词/03-体验测试与审查验收/17-实施者自检与交付报告.md
++++ b/提示词/03-体验测试与审查验收/17-实施者自检与交付报告.md
+@@ -54,9 +54,11 @@
+ 同步更新 `PROGRESS.md` 与 `TASK.md`：在 `TASK.md` 中明确写入当前候选代码状态、当前候选关联的实施报告、实施报告的适用范围及有效性（不得简单将编号最大的实施报告视为当前有效报告），以及最新独立审查及其对应代码状态（如存在）。在报告和结论中明确标注“实施者自检通过 / 不通过 / 受阻”，并注明本报告不代表独立审查通过或最终验收完成。
+ 
+-## 下一步建议
++## 5. 交付与移交要求
+ 
+ 对于需要独立审查的任务，**必须在交给独立审查者之前完成 `IMPLEMENTATION-00N.md` 落盘与 `TASK.md` 状态更新**。核对并标明跨工作区可访问性（若包含未提交代码或未提交文档，明确工作区路径、文件范围与可访问性限制，不得默认其他分支或 worktree 可直接访问）。
+ 
+ 在最终回复中提供实际实施报告路径、当前候选代码状态、主要验证结果与剩余风险；不得擅自发布、合并或将尚待审查验收的任务标记为 `ACCEPTED` / `DONE`。
++
++## 下一步建议
+ 
+ 先判断本轮是否需要建议。用户明确不要建议、只要固定格式或要求停止时，跳过本节其余建议，按用户要求回复或停止；不得在其他段落或换个标题另给下一步建议。若用户仅要求不附建议，仍给出本轮要求的结果，可保留方案本身的待确认事项，但不另催办审批或安排后续行动。**仅在上述限制均不适用时**，才在本轮结果或阻塞后以「下一步建议」只提最合适的一步，说明接手人和必要材料，不代为执行；已有建议则合并。

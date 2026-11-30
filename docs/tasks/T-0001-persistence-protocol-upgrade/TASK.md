@@ -1,0 +1,21 @@
+# T-0001 任务持久化与上下文恢复协议升级
+
+- 任务类型：governance / docs-and-tooling
+- 生命周期状态：DONE
+- 当前阶段：Phase 6（最终验收与原地归档完成）
+- 执行角色：主开发 Agent（独立复审：`independent-verifier`）
+- 关联分支或 worktree：main（`No commits yet`，单一工作区 `<workspace-root>`）
+- 基准提交：无（`git status` 显示 `No commits yet on main`；任务期间改前基线对照已完成并清理临时备份）
+- 当前检查的 HEAD：无提交（最终交付 [index.html](../../../index.html) `375,498` 字节，SHA256 `BA415B1E0F19C3DD609AA83559AD19E2C056CF2C2939CCC29CED8CA6DA32EA87`）
+- 当前有效需求：[SPEC-001.md](SPEC-001.md)（状态：APPROVED；批准依据：用户本轮明确授权实施的专项升级需求文档）
+- 当前有效计划：[PLAN-001.md](PLAN-001.md)（关联 [SPEC-001.md](SPEC-001.md)；状态：APPROVED；批准依据：用户本轮需求已授权范围内的模板、文档与网页修改及本地验证）
+- 待确认版本：无
+- 当前进度：[PROGRESS.md](PROGRESS.md)
+- 重要决策：本次升级按 [SPEC-001.md](SPEC-001.md) 与 [PLAN-001.md](PLAN-001.md) 直接决策（保持 34 份模板共用一致的 `## 通用执行约束（适用于本任务）` 并更新其第 6 条，兼容保留 `audit-remediation` 与 `engineering-baseline`）
+- 最新审查：[REVIEW-002.md](REVIEW-002.md)（承接 [REVIEW-001.md](REVIEW-001.md)，第 2 轮独立复审：**通过**）
+- 问题处理：[FIXES.md](FIXES.md)（`R-001`～`R-003` 全部 `VERIFIED`）
+- 最新正式报告：[REPORT-001.md](REPORT-001.md)（最终验收：**通过**）
+- 集成状态 / 发布状态：NOT_MERGED / NOT_RELEASED
+- 实施授权：已完成用户需求范围内的本地修改、验证与演练，已停止未授权操作。
+- 禁止或待授权操作：创建 Git 提交（`git commit`）、远程 `push`、发布 Release、修改许可证或迁移历史任务目录（均未执行）。
+- 下一步：等待维护者复核桌面端手工体验与统一规划本地 Git 提交及许可证选择。
