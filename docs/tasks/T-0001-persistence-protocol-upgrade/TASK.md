@@ -15,7 +15,7 @@
 - 最新审查：[REVIEW-002.md](REVIEW-002.md)（承接 [REVIEW-001.md](REVIEW-001.md)，第 2 轮独立复审：**通过**）
 - 问题处理：[FIXES.md](FIXES.md)（`R-001`～`R-003` 全部 `VERIFIED`）
 - 最新正式报告：[REPORT-001.md](REPORT-001.md)（最终验收：**通过**）
-- 集成状态 / 发布状态：NOT_MERGED / NOT_RELEASED
+- 集成状态 / 发布状态：MERGED / RELEASED（依据：2026-12-01 首次提交 `bc5f3fc` 推送至 `main`，并经 GitHub Pages 发布）
 - 实施授权：已完成用户需求范围内的本地修改、验证与演练，已停止未授权操作。
 - 禁止或待授权操作：创建 Git 提交（`git commit`）、远程 `push`、发布 Release、修改许可证或迁移历史任务目录（均未执行）。
-- 下一步：等待维护者复核桌面端手工体验与统一规划本地 Git 提交及许可证选择。
+- 下一步：已随首次提交合并并发布；桌面端手工体验验收仍待维护者执行。

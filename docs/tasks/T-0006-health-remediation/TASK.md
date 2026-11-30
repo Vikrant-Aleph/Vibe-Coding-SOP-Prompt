@@ -16,8 +16,9 @@
 - 最新审查：[REVIEW-001.md][rev1]（第 1 轮独立审查：通过，未发现新缺陷）
 - 问题处理：无
 - 正式报告：[REPORT-001.md][report]（最终验收结论：通过，原地归档）
-- 集成状态：NOT_MERGED
-- 发布状态：NOT_RELEASED
+- 集成状态：MERGED
+- 发布状态：RELEASED
+- 集成与发布依据：2026-12-01 首次提交 `bc5f3fc` 推送至 `main` 并经 GitHub Pages 发布；本任务自身未执行提交或推送。
 - 实施授权：已完成本地工作区（`workspace-write`）全部 `REQ-001`～`REQ-005` 修复、双模式门禁验证、独立审查及最终验收归档。
 - 禁止或待授权：严禁执行 `git commit`/`git add`、`git push`、配置远端、启用 GitHub Pages 或变更 GPL-3.0 许可证；不修改 `T-0001`～`T-0005` 历史正文、不擅自关闭 `audit-remediation`。
 - 下一步：已原地归档；见 [REPORT-001.md][report] 与 [PROGRESS.md][progress]

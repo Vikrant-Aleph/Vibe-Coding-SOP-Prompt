@@ -16,10 +16,10 @@
 - **下载整个仓库**：解压仓库压缩包后，同样直接用浏览器打开根目录的 [index.html](index.html)（需要查看或引用 Markdown 原文时推荐这种方式）。
 - 全程纯本地运行，不需要安装 Python、Node.js 或启动服务器，也不会联网上传你的任务信息（填写内容只留在当前页面内存中，刷新即清空）。
 
-### 方式二：在线访问（GitHub Pages 启用后）
+### 方式二：在线访问（GitHub Pages）
 
-- 若仓库维护者已在 GitHub 启用 Pages，直接访问对应的站点首页即可（与本地打开 `index.html` 功能完全一致）。
-- 当前仓库尚未绑定远端地址与公布在线 URL，维护者启用与部署步骤见 [网页部署说明](网页部署说明.md)。
+- 站点首页：<https://vikrant-aleph.github.io/Vibe-Coding-SOP-Prompt/>。已强制 HTTPS，与本地打开 `index.html` 功能完全一致。
+- 源码仓库：<https://github.com/Vikrant-Aleph/Vibe-Coding-SOP-Prompt>。`main` 分支更新后自动重新构建；构建、回退与上线后验收安排见 [网页部署说明](网页部署说明.md)。
 
 ### 在网站里怎么操作
 

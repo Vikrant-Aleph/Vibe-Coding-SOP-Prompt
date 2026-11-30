@@ -15,8 +15,9 @@
 - 最新审查：[REVIEW-002.md][review2]（第 2 轮独立复审：通过，`R-001`/`R-002` 均已验证关闭；第 1 轮审查原件见 [REVIEW-04.md][review4]）
 - 问题处理：[FIXES.md][fixes]
 - 正式报告：[REPORT-001.md][report]（最终验收结论：通过，原地归档）
-- 集成状态：NOT_MERGED
-- 发布状态：NOT_RELEASED
+- 集成状态：MERGED
+- 发布状态：RELEASED
+- 集成与发布依据：2026-12-01 首次提交 `bc5f3fc` 推送至 `main` 并经 GitHub Pages 发布；本任务自身未执行提交或推送。
 - 实施授权：已完成本地工作区 `R-001`/`R-002` 修复（`T-0005` 范围内）并获用户明确授权完成最终验收与原地归档。
 - 禁止或待授权：未经明确授权不得执行 `git commit`/`git add`、`push`、合并分支、创建 Release、部署、变更 GPL-3.0 许可证或修改历史任务目录与前序审查报告原件。
 - 下一步：已原地归档；见 [REPORT-001.md][report] 与 [PROGRESS.md][progress]。

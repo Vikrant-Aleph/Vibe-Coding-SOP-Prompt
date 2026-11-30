@@ -15,8 +15,9 @@
 - 最新审查：[REVIEW-001.md][rev1]（第 1 轮独立审查：通过，无新增缺陷）
 - 问题处理：无
 - 正式报告：[REPORT-001.md][report]（最终验收结论：通过，原地归档）
-- 集成状态：NOT_MERGED
-- 发布状态：NOT_RELEASED
+- 集成状态：MERGED
+- 发布状态：RELEASED
+- 集成与发布依据：2026-12-01 首次提交 `bc5f3fc` 推送至 `main` 并经 GitHub Pages 发布；本任务自身未执行提交或推送。
 - 实施授权：已完成已批准范围内的归档迁移、引用同步、回归测试更新、独立审查与最终验收归档。
 - 禁止或待授权：严禁改写历史审计/审查实质结论或冻结 `.sha256` 清单、严禁变更 `提示词/`/`网页源码/`/`index.html`/GPL-3.0 许可证、严禁执行 `git commit` / `push` / 发布。
 - 下一步：已原地归档；见 [REPORT-001.md][report] 与 [PROGRESS.md][progress]
