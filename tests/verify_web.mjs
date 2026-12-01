@@ -97,15 +97,28 @@ function assertInputPriority(text, expected, label) {
   if (expected) assert.ok(text.includes(`${priorityNotice}\n\n## 本次任务信息\n`), `${label}: notice before user fields`);
 }
 
+// Check the recipient of the prompt body, not the navigation label (which can also name reviewers or approvers).
+const mainPromptNumbers = new Set([2, 3, 5, 7, 8, 9, 10, 11, 12, 13, 17, 19, 22, 23, 24, 25, 26, 28, 29]);
+const reviewPromptNumbers = new Set([18, 20]);
+function assertRoleOpening(text, n, stage) {
+  const role = mainPromptNumbers.has(n) ? '主开发 Agent' : reviewPromptNumbers.has(n) ? '独立审查 Agent' : null;
+  const firstLine = text.split('\n', 1)[0];
+  const label = `Prompt ${n}: role opening (${stage})`;
+  if (role) assert.equal(firstLine, `你是${role}。`, label);
+  else assert.doesNotMatch(firstLine, /^你是.*Agent/, label);
+}
+
 let casesChecked = 0;
 for (const p of DATA.prompts) {
   assert.ok(Boolean(p.role), `Prompt ${p.n} missing DATA.role`);
   sandbox.currentPrompt = p;
   const expectedGuidance = guidanceBlock(p.text, p.n);
+  assertRoleOpening(p.text, p.n, 'unfilled Markdown');
   assertInputPriority(p.text, false, `Prompt ${p.n}: unfilled Markdown`);
   const assembleWithGuidance = (stage, filled = false) => {
     const out = sandbox.assembled();
     assert.equal(guidanceBlock(out, p.n), expectedGuidance, `Prompt ${p.n}: guidance changed (${stage})`);
+    assertRoleOpening(out, p.n, stage);
     assertInputPriority(out, filled && p.n !== 1, `Prompt ${p.n} (${stage})`);
     if (p.n === 1) assert.equal(out, p.text, 'Long-term rule must be delivered verbatim');
     return out;
@@ -575,7 +588,7 @@ domSandbox.URL.createObjectURL = blob => {
 domSandbox.setTimeout = (fn, ms) => setTimeout(fn, ms).unref();
 const featureScenario = DATA.scenarios.find(s => s.id === 'feature');
 assert.ok(featureScenario, 'feature scenario must exist');
-for (const [n, s, filled] of [[1, null, false], [10, featureScenario, true], [10, null, false], [18, null, true]]) {
+for (const [n, s, filled] of [[1, null, false], [10, featureScenario, true], [10, null, false], [14, null, true], [18, null, true]]) {
   const p = promptsMap.get(n);
   domNodes.get('taskContext').value = '';
   domSandbox.openPrompt(p, s, s?.steps.find(st => st.n === n));
@@ -587,6 +600,7 @@ for (const [n, s, filled] of [[1, null, false], [10, featureScenario, true], [10
   }
   const preview = domNodes.get('promptText').textContent;
   assert.equal(guidanceBlock(preview, n), guidanceBlock(p.text, n));
+  assertRoleOpening(preview, n, 'preview');
   assertInputPriority(preview, filled, `Prompt ${n}: preview`);
   if (filled) assert.match(preview, /合成候选说明/);
   domNodes.get('copyTask').click();

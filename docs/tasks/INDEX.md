@@ -33,6 +33,15 @@
 > - **轻量变动追溯（2026-11-27 01:29）**：目标是将网页步骤按钮「填写提示词 ›」精简为「提示词 ›」并补齐步骤 20 与修复循环退回提示；实际修改了 [页面模板.html](../../网页源码/页面模板.html)、[场景数据.py](../../网页源码/场景数据.py)、[变更日志.md](../../变更日志.md)、[test_repo_baseline.py](../../tests/test_repo_baseline.py)、[verify_web.mjs](../../tests/verify_web.mjs) 与当时重建的 [index.html](../../index.html)（旧 SHA-256 `7ab5f04fa427b971808522dcb776271569e29a27ca2d563446ae51a5993f9c79`）；当时 Python 22 项与 Node 168+ 校验均通过（退出码 `0`），之后被 `T-0005` 与 `T-0006` 延续覆盖；未验证/剩余风险为真机浏览器视觉体验（留待 Pages 上线后确认）。
 > - **发布落地追溯（2026-12-01）**：本地 `main` 首个提交 `bc5f3fc`（163 个文件）已推送到 <https://github.com/Vikrant-Aleph/Vibe-Coding-SOP-Prompt>，GitHub Pages 以 `main` / `/ (root)` 发布 <https://vikrant-aleph.github.io/Vibe-Coding-SOP-Prompt/>（强制 HTTPS，线上 `index.html` SHA-256 `2DF32D08EE9C8F3DA47EBA889599959FF7CC5562F19D228C5C9F3100160FE43C` 与本地一致），推送触发的远程 CI 已通过（Python 与 Node 两步）；据此把上表各任务的集成 / 发布状态置为 `MERGED` / `RELEASED`，并同步 [README.md](../../README.md)、[engineering.md](../engineering.md)、[网页部署说明.md](../../网页部署说明.md) 与 [变更日志.md](../../变更日志.md) 的远端与站点状态；历史审查、进度与实施报告正文未改写，真实浏览器人工验收（`AC-005` / `AC-008`）仍待执行。
 
+## 轻量任务记录
+
+### 2026-12-01 · 提示词正文标明接收角色
+
+- 目标：让接收角色明确且唯一的模板在独立发送时也能说明「你是谁」。以[逐项手册](<../../提示词逐项使用手册.md>)的分工和模板实际指令为准，不把推荐、复核或人工授权误作接收角色。
+- 修改与范围：为 `02`、`03`、`05`、`07`–`13`、`17`、`19`、`22`–`26`、`28`、`29` 加主开发 Agent 开场，为 `18`、`20` 加独立审查 Agent 开场。其余 13 份保持不变；例如 `14` 可交独立诊断、`27` 只推荐独立审查、`33`/`34` 按当前或接手任务的角色使用。同步手册、贡献指南和变更日志，重建[离线网页](<../../index.html>)。场景、输入字段、网页逻辑及授权边界均未改变。
+- 验证：`python -B 网页源码/生成网页.py` 成功生成 42 场景、34 模板；`python -B -m unittest discover -s tests -v` 通过 33 项；`node tests/verify_web.mjs` 通过 202 个组装用例及模拟预览、原文复制、成品复制和下载一致性验证；新增角色断言在重建前因 `02` 缺少开场按预期失败。与 `HEAD` 的网页内嵌数据对照仅 21 份正文开场改变，`git diff --check` 通过。
+- 未决与边界：本环境 Chrome 158 无头启动在加载页面前以 `0xFFFF7001` 退出，未完成真实浏览器抽验；系统剪贴板、实际下载权限和外部 Agent 表现未验证。变更只在 `Vibe-Coding-SOP-Prompt` 仓库根目录的 `main` worktree（基线 `7c8b14d`）内，未提交、未推送、未发布；其他分支、worktree 或远端不会自动获得此候选。
+
 [task-t0002]: <T-0002-repository-audit/TASK.md>
 [audit-t0002]: <T-0002-repository-audit/AUDIT-001.md>
 [task-t0003]: <T-0003-engineering-handoff/TASK.md>
