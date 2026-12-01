@@ -1,9 +1,9 @@
 # 任务索引（INDEX.md）
 
 - 项目归档策略：新任务采用稳定路径与原地归档（`docs/tasks/T-000N-<slug>/`），通过本索引状态区分活动任务与历史任务；既有旧制任务目录保留原位置与原 ID，不未经授权批量重命名或迁移。
-- 当前默认活动任务：无（并行任务须按用户指示与工作区定位）
-- 下一个可分配任务编号：`T-0009`
-- 最近更新时间：2026-12-01
+- 当前默认活动任务：无（T-0009 已归档；并行任务须按用户指示与工作区定位）
+- 下一个可分配任务编号：`T-0010`
+- 最近更新时间：2026-12-02
 
 ## 活动与当前体系任务
 
@@ -17,6 +17,7 @@
 | `T-0006` | 仓库健康度问题治理与基线收敛 | governance | `DONE`（原地归档） | `MERGED` / `RELEASED` | [任务入口][task-t0006] | 主开发 Agent | REQ-001～REQ-005 已实施并重建 `index.html`，第 1 轮独立审查（[REVIEW-001.md][rev1-t0006]）通过且无新增缺陷；最终验收报告见 [REPORT-001.md][report-t0006]（原地归档，不再作活动指令加载） |
 | `T-0007` | 根目录历史审查与审计报告归档保留 | governance | `DONE`（原地归档） | `MERGED` / `RELEASED` | [任务入口][task-t0007] | 主开发 Agent | 已将根目录 `AUDIT.md`、`REVIEW.md`、`REVIEW-02.md`、`REVIEW-03.md` 归档至 `docs/archive/`，并将 `REVIEW-04.md` 迁回 `T-0005/REVIEW-001.md`，同步全库 22 份引用与测试；第 1 轮独立审查（[REVIEW-001.md][rev1-t0007]）通过且无新增缺陷，最终验收报告见 [REPORT-001.md][report-t0007]（原地归档，不再作活动指令加载） |
 | `T-0008` | 提示词库使用中的引导优化 | feature | `DONE`（原地归档） | `MERGED` / `RELEASED` | [任务入口](<T-0008-next-step-guidance/TASK.md>) | 主开发 Agent | 34 套提示词与本库规则统一收尾判定，网页成品仅在有实际输入时加标识；第 3 轮复审通过，`R-001` 已修复、`R-002` 为误报，最终验收报告见 [REPORT-001.md](<T-0008-next-step-guidance/REPORT-001.md>)（原地归档，不再作为活动指令加载）。 |
+| `T-0009` | 网页深色模式与 README 横幅替换 | feature | `DONE`（原地归档） | `MERGED` / `RELEASED` | [任务入口](<T-0009-web-dark-mode/TASK.md>) | 主开发 Agent | 第 1 轮独立审查（[REVIEW-001.md](<T-0009-web-dark-mode/REVIEW-001.md>)）通过且未发现 P0–P3；最终验收报告见 [REPORT-001.md](<T-0009-web-dark-mode/REPORT-001.md>)（原地归档，不再作为活动指令加载）；已提交并推送至 `main`，由 GitHub Pages 自动发布。 |
 
 ## 旧制兼容任务（保留原 ID 与路径）
 

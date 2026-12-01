@@ -674,9 +674,14 @@ class RepoBaselineTests(unittest.TestCase):
     def test_readme_banner_and_usage_agent_structure(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         banner = "docs/assets/vibe-coding-sop-banner.webp"
-        self.assertTrue(readme.startswith("![Vibe Coding SOP Prompt"), "README must open with the banner image")
-        self.assertIn(f"]({banner})", readme)
-        self.assertTrue((ROOT / banner).is_file(), "README banner asset must exist")
+        banner_line = readme.splitlines()[0]
+        self.assertTrue(banner_line.startswith("![Vibe Coding SOP Prompt"), "README must open with the banner image")
+        self.assertIn("全生命周期 LLM 提示词库", banner_line)
+        self.assertTrue(banner_line.endswith(f"]({banner})"), "README must use the local banner path")
+        asset = ROOT / banner
+        self.assertTrue(asset.is_file(), "README banner asset must exist")
+        header = asset.read_bytes()[:12]
+        self.assertEqual((header[:4], header[8:]), (b"RIFF", b"WEBP"))
         self.assertLess(
             readme.index("### 方法一：在线访问"),
             readme.index("### 方法二：本地打开"),

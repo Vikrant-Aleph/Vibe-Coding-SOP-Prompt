@@ -1,0 +1,22 @@
+# T-0009 · 网页深色模式与 README 横幅替换
+
+- 任务类型：feature
+- 生命周期状态：DONE（原地归档）
+- 当前阶段：最终验收通过，审查、验收报告与索引已同步；不再作为活动指令加载。
+- 执行角色：主开发 Agent 实施与自检；独立审查 Agent 完成第 1 轮审查；项目负责人验收并授权归档与推送。
+- 关联工作区：当前本地仓库根目录的单一 `main` worktree。
+- 基准提交：`b0c32e761c74a99e0ffeac584b936febaf6e8590`（本地 `main`）。
+- 当前候选代码状态：候选 001 已提交至 `main`（本轮归档提交）；文件指纹与访问边界见 [IMPLEMENTATION-001.md](<IMPLEMENTATION-001.md#候选-001-文件指纹与交接边界>)。
+- 当前有效需求：[SPEC-001.md](<SPEC-001.md>)（`APPROVED`）
+- 当前有效计划：[PLAN-001.md](<PLAN-001.md>)（关联 `SPEC-001.md`，`APPROVED`）
+- 待确认版本：无
+- 当前进度：[PROGRESS.md](<PROGRESS.md>)
+- 当前有效实施报告：[IMPLEMENTATION-001.md](<IMPLEMENTATION-001.md>)（候选 001 的本地实施及自检范围）。
+- 最新独立审查：[REVIEW-001.md](<REVIEW-001.md>)（第 1 轮：通过；未发现 P0–P3 缺陷）。
+- 正式验收报告：[REPORT-001.md](<REPORT-001.md>)（结论：通过，原地归档）。
+- 集成状态：MERGED
+- 发布状态：RELEASED
+- 集成与发布依据：2026-12-02 将本轮归档提交推送至 `main`；按[部署说明](<../../../网页部署说明.md>)由 `main` 自动触发 GitHub Pages 发布；未创建 GitHub Release。
+- 实施授权：2026-12-01（Asia/Shanghai），项目负责人回复「批准按方案本地实施」，允许按生效版本修改本地文件并验证。
+- 归档与推送授权：2026-12-02（Asia/Shanghai），项目负责人指示「把 TASK.md 的最新审查指针更新为 REVIEW-001.md，然后归档并 push 项目」；据此提交并推送至 `main`，不含创建 Release、修改 Pages 配置或账号/生产操作。
+- 下一步：已归档并推送；如需改版，须另行授权并重新核对候选与产物。

@@ -11,8 +11,23 @@ const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(scriptMatch, 'index.html must contain a <script> block');
 const scriptCode = scriptMatch[1];
 
-// 1. Verify full script parses cleanly
+// 1. Verify both production scripts parse; the theme override runs before body content.
 new vm.Script(scriptCode);
+const darkStyle = html.match(/<style id="darkPalette" media="([^"]+)">/);
+const themeScript = html.match(/<script id="themeScript">([\s\S]*?)<\/script>/);
+assert.ok(darkStyle && themeScript, 'The standalone page needs a dark palette and head theme script');
+assert.equal(darkStyle[1], '(prefers-color-scheme: dark)', 'No-script default follows the system');
+assert.ok(darkStyle.index < themeScript.index && themeScript.index < html.indexOf('<body>'));
+const themeCode = new vm.Script(themeScript[1], { filename: 'themeScript' });
+const themeGroup = html.match(/<div\b[^>]*\bid="themeSwitch"[^>]*>([\s\S]*?)<\/div>/);
+assert.ok(themeGroup && /^<div\b[^>]*\shidden(?:\s|>)/.test(themeGroup[0]));
+assert.match(themeGroup[0], /\brole="group"[^>]*\baria-label="显示主题"/);
+const themeOptions = [...themeGroup[1].matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)];
+const themeChoices = themeOptions.map(([, attrs, content]) => {
+  assert.match(attrs, /\btype="button"/);
+  return [attrs.match(/\bdata-theme="([^"]+)"/)?.[1], content.replace(/<[^>]+>/g, '').trim()];
+});
+assert.deepEqual(themeChoices, [['system', '跟随系统'], ['light', '浅色'], ['dark', '深色']]);
 
 // 2. Parse embedded DATA and ensure single-source role & no hardcoded roles map
 const dataMatch = scriptCode.match(/const DATA = (\{[\s\S]*?\});\n/);
@@ -338,6 +353,7 @@ function makeMockElement(id = '') {
         for (const c of cur.children || []) {
           if (sel === 'textarea' && c.tagName === 'TEXTAREA') out.push(c);
           if (sel === 'button[data-id]' && c.tagName === 'BUTTON' && c.dataset?.id) out.push(c);
+          if (sel === 'button[data-theme]' && c.tagName === 'BUTTON' && c.dataset?.theme) out.push(c);
           walk(c);
         }
       };
@@ -363,7 +379,42 @@ const idsReferenced = [...new Set([...scriptCode.matchAll(/\$\('([^']+)'\)/g)].m
 const missingIds = idsReferenced.filter(id => !html.includes(`id="${id}"`));
 assert.deepEqual(missingIds, [], `Missing DOM element IDs: ${missingIds.join(', ')}`);
 
+function makeThemeFixture(nodes = new Map()) {
+  const palette = makeMockElement('darkPalette');
+  palette.media = darkStyle[1];
+  const group = makeMockElement('themeSwitch');
+  group.hidden = true;
+  const buttons = new Map(themeChoices.map(([choice, label]) => {
+    const button = makeMockElement();
+    button.tagName = 'BUTTON';
+    button.dataset.theme = choice;
+    button.textContent = label;
+    group.append(button);
+    return [choice, button];
+  }));
+  nodes.set(palette.id, palette);
+  nodes.set(group.id, group);
+  let onReady;
+  return {
+    palette, group, buttons,
+    addEventListener(type, callback) {
+      assert.equal(type, 'DOMContentLoaded');
+      onReady = callback;
+    },
+    getElementById: id => nodes.get(id),
+    ready: () => onReady(),
+    assertMode(choice, media) {
+      assert.equal(palette.media, media, `Dark stylesheet media (${choice})`);
+      assert.equal(group.hidden, false);
+      for (const [mode, button] of buttons) {
+        assert.equal(button.getAttribute('aria-pressed'), String(mode === choice), `Pressed state (${mode})`);
+      }
+    },
+  };
+}
+
 const domNodes = new Map(idsReferenced.map(id => [id, makeMockElement(id)]));
+const theme = makeThemeFixture(domNodes);
 const domSandbox = {
   DATA,
   navigator: {},
@@ -376,6 +427,7 @@ const domSandbox = {
   document: {
     activeElement: null,
     body: makeMockElement('body'),
+    addEventListener: theme.addEventListener,
     getElementById(id) {
       if (!domNodes.has(id)) domNodes.set(id, makeMockElement(id));
       return domNodes.get(id);
@@ -388,7 +440,131 @@ const domSandbox = {
   },
 };
 vm.createContext(domSandbox);
+themeCode.runInContext(domSandbox);
+assert.equal(theme.group.hidden, true, 'The buttons stay hidden before their handlers are bound');
 vm.runInContext(scriptCode, domSandbox);
+theme.ready();
+
+// AC-001/002: select each theme from the header, leaving keyboard focus on the button.
+theme.assertMode('system', darkStyle[1]);
+const toDark = theme.buttons.get('dark');
+toDark.focus();
+toDark.click();
+toDark.click();
+theme.assertMode('dark', 'all');
+assert.equal(domSandbox.document.activeElement, toDark);
+theme.buttons.get('light').click();
+theme.assertMode('light', 'not all');
+theme.buttons.get('system').click();
+theme.assertMode('system', darkStyle[1]);
+
+// AC-002/003: boot a fresh page for each load; share only a browser-like storage area.
+const themeKey = 'vibe-coding-sop-prompt.theme';
+function loadTheme(window) {
+  const page = makeThemeFixture();
+  themeCode.runInNewContext({ window, document: page });
+  return page;
+}
+function themeStorage(saved) {
+  const data = new Map([['other-setting', 'keep']]);
+  if (saved !== null) data.set(themeKey, saved);
+  const calls = [];
+  const denied = new Set();
+  const record = (method, key, ...args) => {
+    calls.push([method, key, ...args]);
+    if (denied.has(method)) throw new Error('storage unavailable (fixture)');
+  };
+  return {
+    data, calls, denied,
+    storage: {
+      getItem(key) {
+        record('getItem', key);
+        return data.get(key) ?? null;
+      },
+      setItem(key, value) {
+        record('setItem', key, value);
+        data.set(key, value);
+      },
+      removeItem(key) {
+        record('removeItem', key);
+        data.delete(key);
+      },
+    },
+  };
+}
+{
+  const store = themeStorage('dark');
+  const window = { localStorage: store.storage };
+  const first = loadTheme(window);
+  assert.equal(first.palette.media, 'all', 'Saved dark must apply before DOMContentLoaded');
+  first.ready();
+  first.assertMode('dark', 'all');
+  assert.deepEqual(store.calls, [['getItem', themeKey]], 'Starting the page must never write');
+
+  const second = loadTheme(window);
+  second.ready();
+  second.buttons.get('light').click();
+  second.assertMode('light', 'not all');
+  first.assertMode('dark', 'all'); // no live cross-tab changes
+  const reloaded = loadTheme(window);
+  assert.equal(reloaded.palette.media, 'not all', 'Saved light must apply before DOMContentLoaded');
+  reloaded.ready();
+  reloaded.assertMode('light', 'not all');
+  reloaded.buttons.get('system').click();
+  reloaded.assertMode('system', darkStyle[1]);
+  assert.deepEqual([...store.data], [['other-setting', 'keep']]);
+  assert.deepEqual(store.calls.filter(([method]) => method !== 'getItem'), [
+    ['setItem', themeKey, 'light'], ['removeItem', themeKey],
+  ]);
+  const next = loadTheme(window);
+  next.ready();
+  next.assertMode('system', darkStyle[1]);
+}
+for (const invalid of [null, '', 'unknown', 'system', 'Dark', '__proto__']) {
+  const store = themeStorage(invalid);
+  const page = loadTheme({ localStorage: store.storage });
+  assert.equal(page.palette.media, darkStyle[1]);
+  page.ready();
+  page.assertMode('system', darkStyle[1]);
+  assert.deepEqual(store.calls, [['getItem', themeKey]], 'Missing or invalid preferences must not be written back');
+}
+{
+  const store = themeStorage('light');
+  let blocked = true;
+  const window = { get localStorage() {
+    if (blocked) throw new Error('storage accessor denied (fixture)');
+    return store.storage;
+  } };
+  const page = loadTheme(window);
+  page.ready();
+  page.assertMode('system', darkStyle[1]);
+  page.buttons.get('dark').click();
+  page.assertMode('dark', 'all');
+  assert.equal(store.data.get(themeKey), 'light');
+
+  blocked = false;
+  store.denied.add('getItem');
+  const readDenied = loadTheme(window);
+  readDenied.ready();
+  readDenied.assertMode('system', darkStyle[1]);
+  store.denied.delete('getItem');
+
+  store.denied.add('setItem');
+  page.buttons.get('dark').click();
+  page.assertMode('dark', 'all');
+  assert.equal(store.data.get(themeKey), 'light');
+  store.denied.delete('setItem');
+  page.buttons.get('dark').click(); // same choice retries the failed persistence
+  assert.equal(store.data.get(themeKey), 'dark');
+
+  store.denied.add('removeItem');
+  page.buttons.get('system').click();
+  page.assertMode('system', darkStyle[1]);
+  assert.equal(store.data.get(themeKey), 'dark');
+  store.denied.delete('removeItem');
+  page.buttons.get('system').click();
+  assert.deepEqual([...store.data], [['other-setting', 'keep']]);
+}
 
 // Verify dynamic hero metrics
 assert.equal(String(domNodes.get('scenarioTotal').textContent), '42');
@@ -414,6 +590,16 @@ const field0 = domNodes.get('promptInputs').querySelectorAll('textarea')[0];
 field0.value = '字段自定义值';
 field0.dispatchEvent({ type: 'input' });
 domNodes.get('closeDialog').dispatchEvent({ type: 'click' });
+
+// AC-001/005: switch themes without rebuilding the selected scene or losing its draft.
+const sceneBeforeTheme = domNodes.get('scenarioList').children;
+const stepsBeforeTheme = domNodes.get('steps').children;
+const previewBeforeTheme = domNodes.get('promptText').textContent;
+for (const mode of ['dark', 'light', 'system']) theme.buttons.get(mode).click();
+assert.equal(domNodes.get('scenarioList').children, sceneBeforeTheme);
+assert.equal(domNodes.get('steps').children, stepsBeforeTheme);
+assert.equal(domNodes.get('taskContext').value, '主页面新增背景');
+assert.equal(domNodes.get('promptText').textContent, previewBeforeTheme);
 
 domNodes.get('taskContext').value = '第二次主页面背景';
 domSandbox.openPrompt(prompt2, scenario, step2);
@@ -625,5 +811,5 @@ assert.equal(domNodes.get('copyDialog').open, true);
 assert.equal(domNodes.get('fallbackText').value, domNodes.get('promptText').textContent);
 
 console.log(
-  `verify_web.mjs: PASS (${casesChecked} real assembled() cases + boundary cases + DOM state/a11y + preview/copy/download parity, ${DATA.scenarios.length} scenarios, ${idsReferenced.length} DOM IDs)`,
+  `verify_web.mjs: PASS (${casesChecked} real assembled() cases + boundary cases + theme switching/storage + DOM state/a11y + preview/copy/download parity, ${DATA.scenarios.length} scenarios, ${idsReferenced.length} DOM IDs)`,
 );
