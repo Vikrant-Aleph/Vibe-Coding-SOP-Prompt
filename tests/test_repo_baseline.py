@@ -671,6 +671,21 @@ class RepoBaselineTests(unittest.TestCase):
         self.assertIn("独立审查 Agent", readme)
         self.assertIn("REPORT-00N.md", readme)
 
+    def test_readme_banner_and_usage_agent_structure(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        banner = "docs/assets/vibe-coding-sop-banner.webp"
+        self.assertTrue(readme.startswith("![Vibe Coding SOP Prompt"), "README must open with the banner image")
+        self.assertIn(f"]({banner})", readme)
+        self.assertTrue((ROOT / banner).is_file(), "README banner asset must exist")
+        self.assertLess(
+            readme.index("### 方法一：在线访问"),
+            readme.index("### 方法二：本地打开"),
+            "Online access must be the first usage method",
+        )
+        agents = readme[readme.index("## 三、需要配置几个 Agent"): readme.index("## 四、")]
+        self.assertIn("最少配置两个角色：1 个主开发 Agent 和 1 个独立审查 Agent", agents)
+        self.assertIn("按需", agents)
+
     def test_text_files_utf8_no_bom_and_lf(self):
         text_exts = {".md", ".py", ".html", ".mjs", ".js", ".yml", ".yaml", ".sha256"}
         for p in sorted(ROOT.rglob("*")):

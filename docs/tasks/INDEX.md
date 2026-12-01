@@ -35,6 +35,14 @@
 
 ## 轻量任务记录
 
+### 2026-12-01 · README 顶部横幅与结构重组
+
+- 目标：为 [README.md](../../README.md) 顶部加入仓库横幅图；重排首页结构，把「在线访问」提升为方法一；把 Agent 分工改写为「至少 1 个主开发 Agent + 1 个独立审查 Agent，其他专项 Agent 按需配置」。
+- 修改与范围：新增 [横幅图](<../assets/vibe-coding-sop-banner.webp>)（`docs/assets/vibe-coding-sop-banner.webp`，2172×724，SHA-256 `c4a28dd0…d3a5`）；[README.md](../../README.md) 改为五个编号章节（使用方式、项目形态、Agent 配置、日常推进、文档索引），方法一/方法二互换，Agent 表新增「配置建议」列与「其他专项 Agent」按需行；同步[变更日志](../../变更日志.md) 与[首页结构校验](../../tests/test_repo_baseline.py)，`.gitattributes` 声明 `*.webp binary`。未改动提示词正文、网页源码、`index.html` 与任务编号体系。
+- 验证：`python -B -m unittest discover -s tests -v` 通过 34 项（新增 1 项）；`node tests/verify_web.mjs` 通过 202 个组装用例；`git diff --check` 通过；图片哈希与附件一致、尺寸 2172×724、无 EXIF/XMP/ICC 元数据。
+- 验收与集成：维护者已确认验收并授权提交、推送 `main`；推送会触发 GitHub Pages 重新构建，最终提交哈希与线上校验结果在归档提交中回填，回退基准为 `e0d5b3a`。
+- 未解决/风险：README 尚未在真实 GitHub 页面与移动端窄屏人工目验；不同分支/worktree 不自动共享未提交改动；`main` 推送即发布，需按最终候选复核。
+
 ### 2026-12-01 · 提示词正文标明接收角色
 
 - 目标：让接收角色明确且唯一的模板在独立发送时也能说明「你是谁」。以[逐项手册](<../../提示词逐项使用手册.md>)的分工和模板实际指令为准，不把推荐、复核或人工授权误作接收角色。
