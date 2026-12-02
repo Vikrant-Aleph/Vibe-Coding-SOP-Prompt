@@ -675,9 +675,9 @@ class RepoBaselineTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         banner = "docs/assets/vibe-coding-sop-banner.webp"
         banner_line = readme.splitlines()[0]
-        self.assertTrue(banner_line.startswith("![Vibe Coding SOP Prompt"), "README must open with the banner image")
+        self.assertTrue(banner_line.startswith("[![Vibe Coding SOP Prompt"), "README must open with the linked banner image")
         self.assertIn("全生命周期 LLM 提示词库", banner_line)
-        self.assertTrue(banner_line.endswith(f"]({banner})"), "README must use the local banner path")
+        self.assertTrue(banner_line.endswith(f"]({banner})]({banner})"), "README must link the local banner asset")
         asset = ROOT / banner
         self.assertTrue(asset.is_file(), "README banner asset must exist")
         header = asset.read_bytes()[:12]
@@ -688,7 +688,9 @@ class RepoBaselineTests(unittest.TestCase):
             "Online access must be the first usage method",
         )
         agents = readme[readme.index("## 三、需要配置几个 Agent"): readme.index("## 四、")]
-        self.assertIn("最少配置两个角色：1 个主开发 Agent 和 1 个独立审查 Agent", agents)
+        self.assertIn("至少需要两个角色", agents)
+        self.assertIn("1 个主开发 Agent", agents)
+        self.assertIn("1 个独立审查 Agent", agents)
         self.assertIn("按需", agents)
 
     def test_text_files_utf8_no_bom_and_lf(self):
