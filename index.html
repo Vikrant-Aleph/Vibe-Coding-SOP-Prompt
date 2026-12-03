@@ -1286,7 +1286,7 @@ a {
         </section>
         <div class="surface context" id="contextBox">
           <h3>本轮任务补充 <span class="small-note">（选填）</span></h3>
-          <p class="small-note">在这里填写本轮通用背景，并在所有场景间共享；打开任一步的「提示词」时会带入此处补充信息，关闭或清空单步不会自动清除此处内容。每个模板还可单独填写对应字段。不要填写密钥或私密数据。</p>
+          <p class="small-note">在这里填写当前场景的本轮通用背景；切换场景时会分别保留各自的补充信息，打开本场景任一步的「提示词」时会带入此处内容。每个模板还可单独填写补充说明，其内容优先于此处；两者都为空时成品不留补充信息。不要填写密钥或私密数据。</p>
           <textarea id="taskContext" aria-label="任务补充信息" placeholder="例如：升级后流式响应偶尔中断；预期完整输出；当前分支 feat/stream。"></textarea>
         </div>
         <div class="empty surface" id="emptyRoute" hidden>
@@ -1329,7 +1329,7 @@ a {
       <h3 id="formTitle">填写本次任务信息</h3>
       <p class="task-note" id="formNote">按需填写，未填字段不会出现在成品中。缺少的关键资料由 Agent 核实，空白不构成授权。</p>
       <div class="prompt-form" id="promptInputs"></div>
-      <label class="prompt-input" id="extraLabel">补充说明（选填）
+      <label class="prompt-input" id="extraLabel"><span id="extraTitle">补充说明（选填）</span>
         <textarea class="extra-context" id="modalContext" rows="3" placeholder="补充项目背景、具体限制或已确认的信息。不要填写密钥。"></textarea>
       </label>
     </section>
@@ -1370,6 +1370,8 @@ const prompts = new Map(DATA.prompts.map(p => [p.n, p]));
 const categories = [...new Set(DATA.scenarios.map(s => s.cat))];
 const stages = [...new Set(DATA.prompts.map(p => p.stage))];
 const drafts = new Map();
+const taskContexts = new Map();
+let taskContextScene = null;
 
 let cat = '全部';
 let libCat = '全部';
@@ -1475,6 +1477,7 @@ function updateSelected() {
 
 function renderRoute() {
   const s = DATA.scenarios.find(x => x.id === selected);
+  loadTaskContext(s);
   $('result').hidden = !s;
   $('contextBox').hidden = !s;
   $('emptyRoute').hidden = !!s;
@@ -1560,6 +1563,23 @@ function draftKey(p, s) {
   return `${s?.id || 'library'}:${p.n}`;
 }
 
+function saveTaskContext() {
+  if (taskContextScene) taskContexts.set(taskContextScene, $('taskContext').value);
+}
+
+function sceneTaskContext(id) {
+  if (!id) return '';
+  return id === taskContextScene ? $('taskContext').value : (taskContexts.get(id) || '');
+}
+
+function loadTaskContext(s) {
+  const id = s?.id || null;
+  if (id === taskContextScene) return;
+  saveTaskContext();
+  taskContextScene = id;
+  $('taskContext').value = id ? (taskContexts.get(id) || '') : '';
+}
+
 function openPrompt(p, s = null, st = null) {
   currentPrompt = p;
   currentScenario = s;
@@ -1604,8 +1624,11 @@ function openPrompt(p, s = null, st = null) {
   }
   $('modalContext').value = draft?.contextTouched
     ? draft.context
-    : (s && p.n !== 1 ? $('taskContext').value : '');
+    : (s && p.n !== 1 ? sceneTaskContext(s.id) : '');
   $('extraLabel').hidden = p.n === 1;
+  $('extraTitle').textContent = s && p.n !== 1
+    ? '补充说明（选填，留空时使用本场景「本轮任务补充」）'
+    : '补充说明（选填）';
   $('resetPrompt').hidden = p.n === 1;
   $('formTitle').textContent = p.n === 1 ? '长期规则 · 无需填写' : '填写本次任务信息';
   $('formNote').textContent =
@@ -1654,7 +1677,7 @@ function assembled() {
     }
   );
   const hasKeptFields = keptCount > 0;
-  const supplement = context.trim();
+  const supplement = context.trim() || (currentScenario ? sceneTaskContext(currentScenario.id).trim() : '');
   if (supplement) {
     keptCount++;
     const trailing = hasKeptFields ? '\n' : '\n\n';
@@ -1771,6 +1794,7 @@ $('promptTotal').textContent = DATA.prompts.length;
 $('categoryTotal').textContent = categories.length;
 
 $('search').addEventListener('input', renderList);
+$('taskContext').addEventListener('input', saveTaskContext);
 $('librarySearch').addEventListener('input', renderLibrary);
 $('flowTab').addEventListener('click', () => switchTab(false));
 $('libraryTab').addEventListener('click', () => switchTab(true));

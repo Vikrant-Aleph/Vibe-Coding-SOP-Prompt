@@ -83,9 +83,14 @@ const sandbox = {
   DATA,
   prompts: new Map(DATA.prompts.map(p => [p.n, p])),
   currentPrompt: null,
+  currentScenario: null,
+  sceneContext: '',
   mockDraft: { values: {}, context: '' },
   readDraft() {
     return sandbox.mockDraft;
+  },
+  sceneTaskContext(id) {
+    return sandbox.currentScenario?.id === id ? sandbox.sceneContext : '';
   },
 };
 vm.createContext(sandbox);
@@ -277,6 +282,43 @@ for (const p of DATA.prompts) {
   };
   sandbox.mockDraft = { values: {}, context: '补充背景 $1' };
   assert.equal(sandbox.assembled(), `${priorityNotice}\n\n## 本次任务信息\n\n- 补充说明：补充背景 $1\n\n仅正文内容\n`);
+}
+
+// 3c. A cleared step-level supplement falls back to the scene-level context.
+{
+  sandbox.currentPrompt = DATA.prompts.find(p => p.n === 10);
+  sandbox.currentScenario = DATA.scenarios[0];
+  sandbox.sceneContext = '场景补充';
+  sandbox.mockDraft = { values: {}, context: '' };
+  const inherited = sandbox.assembled();
+  assert.ok(inherited.includes('## 本次任务信息\n\n- 补充说明：场景补充\n\n'));
+  assertInputPriority(inherited, true, 'scene supplement fallback');
+  casesChecked++;
+
+  sandbox.mockDraft = { values: {}, context: '单步补充' };
+  const overridden = sandbox.assembled();
+  assert.ok(overridden.includes('- 补充说明：单步补充'));
+  assert.ok(!overridden.includes('场景补充'), 'Step supplement must override the scene supplement');
+  casesChecked++;
+
+  sandbox.mockDraft = { values: {}, context: ' \n\t' };
+  assert.ok(sandbox.assembled().includes('- 补充说明：场景补充'), 'Whitespace-only step supplement must fall back');
+  casesChecked++;
+
+  sandbox.currentScenario = null;
+  sandbox.mockDraft = { values: {}, context: '' };
+  const library = sandbox.assembled();
+  assert.ok(!library.includes('## 本次任务信息'), 'Library prompts without a scene must not inherit scene text');
+  casesChecked++;
+
+  const longTermRule = DATA.prompts.find(p => p.n === 1);
+  sandbox.currentPrompt = longTermRule;
+  sandbox.currentScenario = DATA.scenarios[0];
+  sandbox.sceneContext = '不应出现在长期规则中';
+  sandbox.mockDraft = { values: {}, context: '' };
+  assert.equal(sandbox.assembled(), longTermRule.text);
+  casesChecked++;
+  sandbox.sceneContext = '';
 }
 
 // 4. Verify real routeText() & searchMatch() across all 42 scenarios
@@ -623,30 +665,84 @@ domNodes.get('taskContext').value = '第四次主页面背景';
 domSandbox.openPrompt(prompt2, scenario, step2);
 assert.equal(domNodes.get('modalContext').value, '');
 
-// REQ-003: resetDraft() (#resetPrompt) keeps empty override across close/reopen without wiping #taskContext
-domNodes.get('taskContext').value = '跨场景共享通用背景';
+// REQ-003: resetDraft() (#resetPrompt) keeps the step-level override empty, while the
+// scene-level context still applies to the preview through the documented fallback.
+domNodes.get('taskContext').value = '当前场景通用背景';
+domNodes.get('taskContext').dispatchEvent({ type: 'input' });
 const step3 = scenario.steps.find(st => st.n !== 1 && st.n !== step2.n);
 const prompt3 = promptsMap.get(step3.n);
 domSandbox.openPrompt(prompt3, scenario, step3);
-assert.equal(domNodes.get('modalContext').value, '跨场景共享通用背景');
-assertInputPriority(domNodes.get('promptText').textContent, true, 'shared user context');
+assert.equal(domNodes.get('modalContext').value, '当前场景通用背景');
+assert.equal(
+  domNodes.get('extraTitle').textContent,
+  '补充说明（选填，留空时使用本场景「本轮任务补充」）',
+  'Scene prompts must explain the scene-level fallback',
+);
+assertInputPriority(domNodes.get('promptText').textContent, true, 'scene-level context');
 assert.equal(domNodes.get('resetPrompt').hidden, false);
 domNodes.get('resetPrompt').dispatchEvent({ type: 'click' });
 assert.equal(domNodes.get('modalContext').value, '');
-assertInputPriority(domNodes.get('promptText').textContent, false, 'cleared step');
-assert.ok(!domNodes.get('promptText').textContent.includes('- 补充说明：'));
-assert.equal(domNodes.get('taskContext').value, '跨场景共享通用背景');
+assertInputPriority(domNodes.get('promptText').textContent, true, 'cleared step falls back to scene context');
+assert.ok(domNodes.get('promptText').textContent.includes('- 补充说明：当前场景通用背景'));
+assert.equal(domNodes.get('taskContext').value, '当前场景通用背景');
 domNodes.get('closeDialog').dispatchEvent({ type: 'click' });
 domSandbox.openPrompt(prompt3, scenario, step3);
 assert.equal(domNodes.get('modalContext').value, '');
-assert.ok(!domNodes.get('promptText').textContent.includes('- 补充说明：'));
+assert.ok(domNodes.get('promptText').textContent.includes('- 补充说明：当前场景通用背景'));
 domNodes.get('modalContext').value = '清空后重新手工填写';
 domNodes.get('modalContext').dispatchEvent({ type: 'input' });
+assert.ok(domNodes.get('promptText').textContent.includes('- 补充说明：清空后重新手工填写'));
+assert.ok(!domNodes.get('promptText').textContent.includes('当前场景通用背景'), 'Step supplement overrides scene supplement');
 domNodes.get('closeDialog').dispatchEvent({ type: 'click' });
-domSandbox.openPrompt(prompt3, scenario, step3);
-assert.equal(domNodes.get('modalContext').value, '清空后重新手工填写');
-assert.ok(html.includes('在所有场景间共享'));
-assert.ok(html.includes('关闭或清空单步不会自动清除此处内容'));
+
+// Regression: scene-level task context is stored per scenario and does not leak.
+const sceneA = DATA.scenarios[0];
+const sceneB = DATA.scenarios[1];
+const findSceneButton = id =>
+  domNodes.get('scenarioList').querySelectorAll('button[data-id]').find(b => b.dataset.id === id);
+const selectScene = id => {
+  const button = findSceneButton(id);
+  assert.ok(button, `Scenario ${id} must be rendered`);
+  button.dispatchEvent({ type: 'click' });
+};
+assert.equal(domNodes.get('taskContext').value, '当前场景通用背景');
+selectScene(sceneB.id);
+assert.equal(domNodes.get('taskContext').value, '', 'Scene B must not inherit scene A context');
+domNodes.get('taskContext').value = '场景B通用背景';
+domNodes.get('taskContext').dispatchEvent({ type: 'input' });
+selectScene(sceneA.id);
+assert.equal(domNodes.get('taskContext').value, '当前场景通用背景', 'Scene A context must be restored');
+
+const sceneBStep = sceneB.steps.find(st => st.n !== 1);
+domSandbox.openPrompt(promptsMap.get(sceneBStep.n), sceneB, sceneBStep);
+assert.equal(domNodes.get('modalContext').value, '场景B通用背景');
+assert.ok(domNodes.get('promptText').textContent.includes('- 补充说明：场景B通用背景'));
+assert.ok(!domNodes.get('promptText').textContent.includes('当前场景通用背景'), 'Scene B must not use scene A context');
+domNodes.get('modalContext').value = '';
+domNodes.get('modalContext').dispatchEvent({ type: 'input' });
+assert.ok(domNodes.get('promptText').textContent.includes('- 补充说明：场景B通用背景'));
+domNodes.get('closeDialog').dispatchEvent({ type: 'click' });
+
+// Regression: deleting a step-level supplement falls back to the scene-level context.
+const step5 = sceneA.steps.find(st => st.n === 5);
+const prompt5 = promptsMap.get(step5.n);
+domSandbox.openPrompt(prompt5, sceneA, step5);
+assert.equal(domNodes.get('modalContext').value, '当前场景通用背景');
+domNodes.get('modalContext').value = '临时单步补充';
+domNodes.get('modalContext').dispatchEvent({ type: 'input' });
+assert.ok(domNodes.get('promptText').textContent.includes('- 补充说明：临时单步补充'));
+assert.ok(!domNodes.get('promptText').textContent.includes('当前场景通用背景'));
+domNodes.get('modalContext').value = '';
+domNodes.get('modalContext').dispatchEvent({ type: 'input' });
+assert.ok(domNodes.get('promptText').textContent.includes('- 补充说明：当前场景通用背景'));
+assert.ok(!domNodes.get('promptText').textContent.includes('临时单步补充'));
+assertInputPriority(domNodes.get('promptText').textContent, true, 'deleted step supplement');
+domNodes.get('closeDialog').dispatchEvent({ type: 'click' });
+
+assert.ok(html.includes('当前场景的本轮通用背景'));
+assert.ok(html.includes('切换场景时会分别保留'));
+assert.ok(html.includes('其内容优先于此处'));
+assert.ok(!html.includes('在所有场景间共享'));
 
 // REQ-005 (3): prompt 01 hides #resetPrompt
 const prompt1 = promptsMap.get(1);
@@ -777,6 +873,7 @@ assert.ok(featureScenario, 'feature scenario must exist');
 for (const [n, s, filled] of [[1, null, false], [10, featureScenario, true], [10, null, false], [14, null, true], [18, null, true]]) {
   const p = promptsMap.get(n);
   domNodes.get('taskContext').value = '';
+  domNodes.get('taskContext').dispatchEvent({ type: 'input' });
   domSandbox.openPrompt(p, s, s?.steps.find(st => st.n === n));
   if (filled) {
     const field = domNodes.get('promptInputs').querySelectorAll('textarea')[0];
@@ -806,6 +903,7 @@ for (const [n, s, filled] of [[1, null, false], [10, featureScenario, true], [10
 domSandbox.navigator.clipboard.writeText = async () => { throw new Error('permission denied (fixture)'); };
 domSandbox.document.execCommand = () => false;
 domSandbox.openPrompt(promptsMap.get(18));
+assert.equal(domNodes.get('extraTitle').textContent, '补充说明（选填）', 'Library prompts have no scene fallback hint');
 await domSandbox.copy(domSandbox.assembled());
 assert.equal(domNodes.get('copyDialog').open, true);
 assert.equal(domNodes.get('fallbackText').value, domNodes.get('promptText').textContent);
