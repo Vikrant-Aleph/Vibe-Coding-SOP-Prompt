@@ -682,6 +682,15 @@ class RepoBaselineTests(unittest.TestCase):
         self.assertTrue(asset.is_file(), "README banner asset must exist")
         header = asset.read_bytes()[:12]
         self.assertEqual((header[:4], header[8:]), (b"RIFF", b"WEBP"))
+        demo_link = (
+            "[![在线体验](docs/assets/online-demo.svg)]"
+            "(https://vikrant-aleph.github.io/Vibe-Coding-SOP-Prompt/)"
+        )
+        self.assertLess(readme.index(f"\n\n{demo_link}\n\n"), readme.index("[![GitHub Stars]"))
+        self.assertRegex(
+            readme,
+            r"(?s)<details>\n<summary>查看典型项目目录</summary>\n.*?\n```text\nproject/\n.*?\n```\n\n</details>",
+        )
         self.assertLess(
             readme.index("### 方法一：在线访问"),
             readme.index("### 方法二：本地打开"),
@@ -692,6 +701,26 @@ class RepoBaselineTests(unittest.TestCase):
         self.assertIn("1 个主开发 Agent", agents)
         self.assertIn("1 个独立审查 Agent", agents)
         self.assertIn("按需", agents)
+
+    def test_readme_uses_dynamic_github_badges(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        badge_urls = re.findall(r"!\[[^\]]*\]\((https://img\.shields\.io/[^)\s]+)\)", readme)
+        repo = "Vikrant-Aleph/Vibe-Coding-SOP-Prompt"
+        expected = (
+            f"github/stars/{repo}",
+            f"github/forks/{repo}",
+            f"github/contributors/{repo}",
+            f"github/last-commit/{repo}",
+            f"github/license/{repo}",
+            "website?url=https%3A%2F%2Fvikrant-aleph.github.io%2FVibe-Coding-SOP-Prompt%2F",
+        )
+        self.assertGreaterEqual(len(badge_urls), len(expected), "README should show social-proof badges")
+        self.assertEqual(len(badge_urls), len(set(badge_urls)), "README badge URLs must be unique")
+        for slug in expected:
+            self.assertTrue(any(slug in url for url in badge_urls), f"Missing README badge: {slug}")
+        for url in badge_urls:
+            self.assertIn("style=flat-square", url, f"README badge style must stay consistent: {url}")
+        self.assertNotIn("docs/assets/badges/", readme, "README must not reference removed static badges")
 
     def test_text_files_utf8_no_bom_and_lf(self):
         text_exts = {".md", ".py", ".html", ".mjs", ".js", ".yml", ".yaml", ".sha256"}

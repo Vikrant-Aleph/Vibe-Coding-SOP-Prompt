@@ -4,6 +4,15 @@
 
 > 从想法到上线，再到长期维护：面向 Vibe Coding 的全生命周期 LLM 提示词库。
 
+[![在线体验](docs/assets/online-demo.svg)](https://vikrant-aleph.github.io/Vibe-Coding-SOP-Prompt/)
+
+[![GitHub Stars](https://img.shields.io/github/stars/Vikrant-Aleph/Vibe-Coding-SOP-Prompt?style=flat-square&label=Stars)](https://github.com/Vikrant-Aleph/Vibe-Coding-SOP-Prompt/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/Vikrant-Aleph/Vibe-Coding-SOP-Prompt?style=flat-square&label=Forks)](https://github.com/Vikrant-Aleph/Vibe-Coding-SOP-Prompt/forks)
+[![Contributors](https://img.shields.io/github/contributors/Vikrant-Aleph/Vibe-Coding-SOP-Prompt?style=flat-square&label=Contributors)](https://github.com/Vikrant-Aleph/Vibe-Coding-SOP-Prompt/graphs/contributors)
+[![Last commit](https://img.shields.io/github/last-commit/Vikrant-Aleph/Vibe-Coding-SOP-Prompt?style=flat-square&label=Last%20commit)](https://github.com/Vikrant-Aleph/Vibe-Coding-SOP-Prompt/commits/main)
+[![License：GPL-3.0](https://img.shields.io/github/license/Vikrant-Aleph/Vibe-Coding-SOP-Prompt?style=flat-square&label=License)](LICENSE)
+[![GitHub Pages：站点状态](https://img.shields.io/website?url=https%3A%2F%2Fvikrant-aleph.github.io%2FVibe-Coding-SOP-Prompt%2F&style=flat-square&label=Pages)](https://vikrant-aleph.github.io/Vibe-Coding-SOP-Prompt/)
+
 刚开始让 AI 写代码通常挺顺手，直到对话拉长，Agent 逐渐忘掉前面的约定，改一个 Bug 顺手弄坏旁边模块，控制台还红着就已经宣布「已完成」，甚至在没注意时盖掉本地未提交的改动，或者自作主张 `git push`。
 
 本仓库用于约束 Coding Agent，包含 **34 套结构化中文提示词**（覆盖立项、开发、测试验收、集成发布、长期治理、应急恢复与上下文交接 7 个阶段）和 **1 个零依赖静态网页**（[index.html](index.html)，覆盖 42 个工程场景）。它不绑定特定编程语言、框架或 AI 工具，适用于 Codex、Claude Code、Antigravity 等各种 Harness。
@@ -14,7 +23,9 @@
 
 ## 一、怎么使用：配套网页
 
-不用自己翻目录找编号，也不用记住每份提示词的用途。打开配套网页，按当前遇到的问题选场景，页面会自动给出**推荐步骤**、**Agent 分工**、**可按需跳过的节点**以及**必须由你拍板的授权卡点**；填好任务信息就能生成发给 Agent 的**成品提示词**。
+**选场景 → 看推荐步骤 → 填任务信息 → 复制成品提示词**
+
+网页会标明每一步由谁负责、哪些步骤按需执行、哪些操作必须由你授权。
 
 ### 方法一：在线访问（推荐，无需下载）
 
@@ -52,7 +63,10 @@
 
 不管是一个人维护的小工具，还是持续迭代、多分支并行的较大型工程，用这套提示词做出来的仓库最直观的特点是文档完整、分工清楚。长期规则和过程记录都落在目录里的具体文件上，状态持久化不依赖聊天上下文，重要改动还要经过独立审查循环，不会过两周就变成只靠对话上下文撑着、谁也不敢动的屎山代码。
 
-典型目录结构如下。实际建设时会按项目需要取舍：
+<details>
+<summary>查看典型项目目录</summary>
+
+实际建设时按项目需要取舍。
 
 ```text
 project/
@@ -77,6 +91,8 @@ project/
             ├── REPORT-001.md         # 最终验收报告
             └── checkpoints/          # 换会话、暂停或跨工作区交接快照（按需）
 ```
+
+</details>
 
 整套文档按一条基本规矩运转：同一类事实只在一个权威位置维护，其余地方只留摘要和链接。新项目默认采用稳定路径、原地归档，通过 `INDEX.md` 区分活动任务和历史任务，避免归档移动目录造成断链；已有 `docs/tasks/active/` 与 `archive/` 物理分离结构的旧项目则继续沿用，不擅自批量迁移。
 
@@ -119,7 +135,7 @@ project/
 
 ### 4. 这个仓库自己也是按这套提示词维护的
 
-如果你好奇这些文档落地到真实项目里长什么样，直接翻当前仓库的文件就行。本提示词库本身的迭代、多轮审查和配套网页改版，都是按这套提示词跑出来的：
+**真实案例：修复网页的场景补充串用（T-0010）。** 切换场景时，旧场景的任务补充会出现在新场景里。修复后，各场景分别保留自己的补充，单步留空时只回落到当前场景。可以对照 [实施与回归验证](docs/tasks/T-0010-web-scene-task-context/IMPLEMENTATION-001.md) → [独立复审](docs/tasks/T-0010-web-scene-task-context/REVIEW-002.md) → [验收归档](docs/tasks/T-0010-web-scene-task-context/REPORT-001.md)。
 
 * 长期规则与工程基线：[AGENTS.md](AGENTS.md)、[docs/engineering.md](docs/engineering.md)、[docs/task-handoff.md](docs/task-handoff.md)
 * 真实任务档案：[docs/tasks/INDEX.md](docs/tasks/INDEX.md) 中保留了 `T-0001` 到 `T-0009` 等完整任务记录。例如 [T-0008-next-step-guidance](docs/tasks/T-0008-next-step-guidance/) 里有两版 `SPEC`/`PLAN`、`DECISIONS.md`、三轮 `IMPLEMENTATION`、三轮 `REVIEW`、`FIXES.md`、`REPORT-001.md`，以及 `checkpoints/` 下的基线与候选 SHA256 校验和补丁文件。
@@ -131,14 +147,13 @@ project/
 
 通常来说至少需要两个角色：**1 个主开发 Agent** 和 **1 个独立审查 Agent**。日常低风险小改动交给主开发 Agent 自己完成并自检就行；遇到核心功能、跨模块调整、架构变动或安全问题，再请独立审查 Agent 把关。
 
-不用为了角色隔离同时开两个程序或者配置两个不同的模型，在同一个工具里开两个会话就够了。项目规模变大、并行任务增多或遇到复杂故障时，再按需拆分并行分支/worktree 或增加专项 Agent。
+不需要两个程序或两种模型，在同一个工具里开两个会话就够了。
 
-| 角色 | 配置建议 | 平时负责做什么 | 为什么需要这个角色 |
-| :--- | :--- | :--- | :--- |
-| **你（项目负责人）** | 你本人，无需配置 | 提想法与目标、拍板架构取舍、批准方案并给出实施授权、在真实环境里亲自体验、决定是否接受剩余风险、单独授权集成与发布 | 守住需求方向和外部风险边界（合并、推送、发布、删改数据必须由人决定） |
-| **主开发 Agent** | 至少 1 个（必须） | 配好长期规则后，负责梳理需求、写方案、搭工程基础、改代码与写测试、更新 `PROGRESS.md`、自检并交付 `IMPLEMENTATION-00N.md`，以及按审查意见核实并做根因修复 | 承担从规划到落地的开发主力，把过程和交付证据落到磁盘上 |
-| **独立审查 Agent** | 至少 1 个（必须，建议独立会话） | 在干净的新会话里只读检查固定候选的代码与差异（不改业务源码，也不替开发代写实施报告），独立复跑验证，出具 `REVIEW-00N.md` 并对修复版本逐项复审；项目乱了或开发卡死时也可做只读体检和诊断 | 避开“自己写的代码怎么看都顺眼”的盲区，用第三方视角拦住质量和安全隐患 |
-| **专项 / 并行 Agent** | 按需（较大型或高风险项目） | 紧急故障与 Agent 失控时的独立诊断（`30`、`32`）、复杂架构评审、安全评估、专项测试，或在独立分支/worktree 下并行处理互不冲突的任务 | 项目变大、并发增多或问题难定位时补充专门视角；起步阶段不用提前配 |
+- **项目负责人（你）**：定目标、批方案、亲自验收；集成、推送、发布及删改数据等操作由你决定是否授权。
+- **主开发 Agent**：梳理需求、按授权实施、自检并记录证据；核实审查意见并修复根因。
+- **独立审查 Agent**：在独立会话中只读检查固定候选、复跑验证、记录问题并复审修复结果。
+
+复杂或高风险任务可按需加专项 Agent 做架构评审、故障诊断或专项测试，或用独立 worktree 并行处理不冲突的任务。
 
 ---
 

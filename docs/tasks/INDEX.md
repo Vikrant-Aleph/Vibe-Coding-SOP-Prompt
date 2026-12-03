@@ -37,6 +37,20 @@
 
 ## 轻量任务记录
 
+### 2026-12-04 · README 首屏与排版
+
+- 目标与改动：[README](../../README.md) 首屏只保留「在线体验」主入口，用[本地 SVG](../assets/online-demo.svg)呈现蓝紫渐变、暖橙箭头底的圆角按钮，并在箭头圆底背后加上粉橙霞光和两道淡云，呼应头图的落日背景。左侧白字区、按钮尺寸和链接不变，既有徽章留在按钮下方；增加一行使用流程，折叠典型目录树，展示 T-0010 修复、复审和验收记录，将角色表改为短列表。更新[结构校验](../../tests/test_repo_baseline.py)与[变更日志](../../变更日志.md)。不加截图或外部依赖，不改网页源码及产物。
+- 验证：`python -B -m unittest discover -s tests -q` 通过 35 项（含单独成行的在线体验链接、折叠结构与相对链接检查）；按钮 SVG 通过 XML 解析及 UTF-8 无 BOM、LF 检查；改色后抽查渐变色标，白字最低对比度 6.22:1，箭头最低 7.39:1；`node tests/verify_web.mjs` 通过 207 组组装用例及边界、DOM 等检查；`git diff --check` 通过。
+- 验收与集成：维护者确认验收通过并授权推送。首屏排版、按钮与下列徽章改动作为同一候选提交至 `main`，回退基准为 `b39709d`；推送触发现有 GitHub Pages 分支部署，线上渲染和部署结果不以本地校验代替。
+
+### 2026-12-03 · README 顶部徽章
+
+- 目标：把 [README.md](../../README.md) 顶部的静态自我描述徽章替换为能体现社区认可与维护活跃度的动态徽章，优先展示 Stars、Forks、Contributors、Last commit、License 和在线站点状态；提示词数量、场景数量、零依赖、离线、CI、欢迎贡献等不再单独占徽章。
+- 修改与范围：[README.md](../../README.md) 在横幅与一级标题之间放置 6 枚 shields.io `flat-square` 动态徽章，分别链接到仓库的 stargazers、forks、contributors、`main` 提交历史、`LICENSE` 和在线站点；移除上一轮新增、尚未提交的 `docs/assets/badges/` 本地 SVG 资产与 [.gitattributes](../../.gitattributes) 中的 `*.svg` 规则；[test_repo_baseline.py](../../tests/test_repo_baseline.py) 将测试改为 `test_readme_uses_dynamic_github_badges`，校验 6 类徽章的仓库标识、统一样式、URL 唯一性及不再引用已删除资产；[变更日志.md](../../变更日志.md) 同步改写。未改动提示词正文、网页源码、`index.html`、任务编号与历史任务记录。
+- 验证：`python -B -m unittest discover -s tests -v` 35 项全部通过（退出码 `0`）；`node tests/verify_web.mjs` PASS（207 组真实组装用例、42 个场景、48 个 DOM ID，退出码 `0`）；`git diff --check` 通过（退出码 `0`）；README 通过 UTF-8 无 BOM、LF 断言。徽章为外部动态图片，测试只校验 URL 形态，未联网校验 shields.io 返回值。
+- 验收与集成：与上条 README 首屏排版共用同一验收及推送候选；最终徽章位于在线体验按钮下方。
+- 未解决/风险：GitHub API 于 2026-12-03 返回 Stars / Forks 为 0、Contributors 为 1，说服力会随项目积累增长；动态徽章依赖 shields.io 网络请求，断网或服务不可用时显示替代文本或破图；本环境 Chrome 受沙箱限制，未完成 GitHub 页面视觉核验；Release / 版本徽章待产生首个 Tag 或 Release 后再加，避免当前显示“no releases”。
+
 ### 2026-12-02 · README 全文替换为叙事版
 
 - 目标：把 [README.md](../../README.md) 全文替换为维护者提供的新版首页稿，修正其中笔误、标点、状态枚举与恢复步骤表述，并让首页结构校验与新文案一致。
